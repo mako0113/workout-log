@@ -1,0 +1,17 @@
+{
+  "name": "自主訓練紀錄",
+  "short_name": "訓練紀錄",
+  "description": "記下每天的重量訓練與有氧，整理教練課、排一週菜單。",
+  "lang": "zh-Hant",
+  "start_url": "./today.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

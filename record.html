@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="訓練紀錄" />
+    <title>記錄動作｜自主訓練紀錄</title>
+    <link rel="stylesheet" href="app.css?v=202611301720" />
+  </head>
+  <body>
+    <div class="scr">
+      <header class="appbar">
+        <button type="button" class="icon-btn" aria-label="返回" data-action="back">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <!-- 標題：新增＝「記錄動作」；從修改圖示進來＝「修改紀錄」；從某日訓練紀錄補記＝「補記 〈日期〉」 -->
+        <h1 class="appbar__title" id="page-title">記錄動作</h1>
+        <span></span>
+      </header>
+
+      <main class="scr__body">
+        <form class="form" id="form-record" novalidate>
+          <!-- 動作：點了從下方拉起「選擇動作」面板（#sheet-pick） -->
+          <div class="field" id="f-exercise">
+            <label class="field__label" for="ex-trigger">動作</label>
+            <button type="button" class="select select--block ex-trigger is-empty" id="ex-trigger" aria-haspopup="dialog" data-action="open-pick">請選擇動作</button>
+            <!-- 欄位下方提示：今天已記過時列出今天每一筆；沒有時顯示上次日期與數字；第一次做顯示「第一次記這個動作」 -->
+            <p class="field__help" id="last-time" hidden>上次 11/18：50 公斤・3 組 × 12 下</p>
+            <p class="field__error" hidden>請選擇動作</p>
+          </div>
+
+          <!-- 重量訓練：公斤、組數、每組次數 -->
+          <div class="grid grid--3" id="weight-fields">
+            <div class="field">
+              <label class="field__label" for="weight">公斤</label>
+              <input class="input" id="weight" name="weight" type="text" inputmode="decimal" placeholder="例：22.5" />
+              <!-- 欄位錯誤時：外層 .field 加 is-error，這行拿掉 hidden -->
+              <p class="field__error" hidden>請輸入公斤數，可有一位小數，徒手動作填 0</p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="sets">組數</label>
+              <input class="input" id="sets" name="sets" type="text" inputmode="numeric" placeholder="例：3" />
+              <p class="field__error" hidden>請輸入 1 以上的整數</p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="reps">每組次數</label>
+              <input class="input" id="reps" name="reps" type="text" inputmode="numeric" placeholder="例：12" value="12" />
+              <p class="field__error" hidden>請輸入 1 以上的整數</p>
+            </div>
+          </div>
+
+          <!-- 有氧：選了有氧動作時換成這組（分鐘必填；其他依動作清單勾選才出現） -->
+          <div class="grid grid--3" id="cardio-fields" hidden>
+            <div class="field">
+              <label class="field__label" for="minutes">分鐘</label>
+              <input class="input" id="minutes" name="minutes" type="text" inputmode="numeric" placeholder="例：30" />
+              <p class="field__error" hidden>請輸入 1 以上的整數分鐘</p>
+            </div>
+            <div class="field" id="f-inc">
+              <label class="field__label" for="incline">坡度（選填）</label>
+              <input class="input" id="incline" name="incline" type="text" inputmode="decimal" placeholder="例：8" />
+              <p class="field__error" hidden></p>
+            </div>
+            <div class="field" id="f-spd">
+              <label class="field__label" for="speed">速度（選填）</label>
+              <input class="input" id="speed" name="speed" type="text" inputmode="decimal" placeholder="例：4" />
+              <p class="field__error" hidden></p>
+            </div>
+            <div class="field" id="f-res" hidden>
+              <label class="field__label" for="resist">阻力（選填）</label>
+              <input class="input" id="resist" name="resist" type="text" inputmode="numeric" placeholder="例：8" />
+              <p class="field__error" hidden></p>
+            </div>
+            <div class="field" id="f-dist" hidden>
+              <label class="field__label" for="dist">距離（選填）</label>
+              <input class="input" id="dist" name="dist" type="text" inputmode="decimal" placeholder="例：5.2" />
+              <p class="field__error" hidden></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="memo">備註（選填）</label>
+            <input class="input" id="memo" name="memo" type="text" maxlength="50" placeholder="例：最後一組借力" />
+          </div>
+        </form>
+
+        <!-- 只在修改既有紀錄時出現 -->
+        <button type="button" class="btn btn--danger btn--block" id="delete-entry" data-action="delete" hidden>刪除這筆</button>
+      </main>
+
+      <footer class="scr__foot">
+        <button type="submit" form="form-record" class="btn btn--primary btn--block" id="save-record">儲存</button>
+      </footer>
+
+      <!-- 選擇動作面板：顯示時拿掉 hidden，下一個畫面再加上 is-open（才有拉起來的動畫） -->
+      <div class="sheet-layer" id="sheet-pick" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-pick-title">
+          <div class="sheet__grab" aria-hidden="true"></div>
+          <div class="sheet__head">
+            <p class="sheet__title" id="sheet-pick-title">選擇動作</p>
+            <button type="button" class="icon-btn sheet__close" aria-label="關閉" data-action="close-pick">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+          <div class="sheet__body">
+            <div class="search">
+              <span class="search__icon" aria-hidden="true"></span>
+              <input class="search__input" id="pick-search" type="search" placeholder="例：臥推" aria-label="搜尋動作" />
+              <button type="button" class="search__clear" aria-label="清除" hidden></button>
+            </div>
+            <!-- 依部位分組；範例只放兩組，實際照動作清單產生 -->
+            <div class="ex-pick-groups" id="pick-groups">
+              <section class="ex-pick-group" aria-label="胸">
+                <p class="list-group-title">胸</p>
+                <div class="chips">
+                  <button type="button" class="chip" aria-pressed="false">槓鈴臥推</button>
+                  <button type="button" class="chip" aria-pressed="false">啞鈴飛鳥</button>
+                  <button type="button" class="chip" aria-pressed="false">伏地挺身</button>
+                  <button type="button" class="chip" aria-pressed="false">雙槓撐體</button>
+                </div>
+              </section>
+              <section class="ex-pick-group" aria-label="背">
+                <p class="list-group-title">背</p>
+                <div class="chips">
+                  <button type="button" class="chip" aria-pressed="false">引體向上</button>
+                  <button type="button" class="chip" aria-pressed="false">滑輪下拉</button>
+                  <button type="button" class="chip" aria-pressed="false">坐姿划船</button>
+                  <button type="button" class="chip" aria-pressed="false">槓鈴划船</button>
+                </div>
+              </section>
+            </div>
+            <p class="notice" id="pick-none" hidden>找不到「<span id="pick-q"></span>」。</p>
+            <button type="button" class="text-btn" id="pick-manage" data-action="manage-exercises">找不到動作？新增或管理動作清單</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 儲存失敗對話框 -->
+      <div class="alert-layer" id="alert-save-fail" hidden>
+        <div class="alert" role="alertdialog" aria-modal="true" aria-labelledby="alert-save-fail-title">
+          <p class="alert__title" id="alert-save-fail-title">儲存失敗</p>
+          <p class="alert__desc">手機儲存空間可能不足，清出一些空間後再按一次儲存。</p>
+          <div class="alert__acts">
+            <button type="button" class="alert__btn alert__btn--primary" data-action="close-alert">我知道了</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="app.js?v=202611301720"></script>
+    <script src="record.js?v=202611301720"></script>
+  </body>
+</html>

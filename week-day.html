@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="訓練紀錄" />
+    <title>某日建議菜單｜自主訓練紀錄</title>
+    <link rel="stylesheet" href="app.css?v=202611301720" />
+  </head>
+  <body>
+    <!-- C1.2 某日建議菜單。其他狀態（C1.2-2 休息日、C1.2-3 替換動作）的區塊都在頁面裡，預設 hidden。
+         data-go＝點了要去的頁碼（對照見 README.md）。 -->
+    <div class="scr">
+
+      <header class="appbar">
+        <button type="button" class="icon-btn" aria-label="返回">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+        </button>
+        <h1 class="appbar__title" id="wd-title">週六 11/21</h1>
+        <span></span>
+      </header>
+
+      <main class="scr__body">
+        <!-- 這天的主題 -->
+        <div class="page-head">
+          <h2 class="page-head__title" id="wd-theme">背＋二頭</h2>
+          <p class="page-head__sub" id="wd-sub">5 個建議動作</p>
+        </div>
+
+        <!-- 建議的動作 -->
+        <section class="block" id="wd-sec" aria-label="建議的動作">
+          <ul class="list" id="wd-list"><li class="list-row wd-row"><div class="list-row__main"><p class="list-row__title">引體向上</p><p class="list-row__sub">建議 50 公斤・3 組 × 12 下</p><p class="list-row__sub">上次 11/17：50 公斤・3 組 × 12 下</p></div><div class="row list-row__act"><button type="button" class="btn btn--secondary btn--sm" data-swap="0" aria-label="替換 引體向上">替換</button><button type="button" class="btn btn--danger btn--sm" data-remove="0" aria-label="移除 引體向上">移除</button></div></li><li class="list-row wd-row"><div class="list-row__main"><p class="list-row__title">滑輪下拉</p><p class="list-row__sub">建議 20 公斤・3 組 × 12 下</p><p class="list-row__sub">上次 11/17：20 公斤・3 組 × 12 下</p></div><div class="row list-row__act"><button type="button" class="btn btn--secondary btn--sm" data-swap="1" aria-label="替換 滑輪下拉">替換</button><button type="button" class="btn btn--danger btn--sm" data-remove="1" aria-label="移除 滑輪下拉">移除</button></div></li><li class="list-row wd-row"><div class="list-row__main"><p class="list-row__title">坐姿划船</p><p class="list-row__sub">建議 45 公斤・4 組 × 10 下</p><p class="list-row__sub">上次 11/17：45 公斤・4 組 × 10 下</p></div><div class="row list-row__act"><button type="button" class="btn btn--secondary btn--sm" data-swap="2" aria-label="替換 坐姿划船">替換</button><button type="button" class="btn btn--danger btn--sm" data-remove="2" aria-label="移除 坐姿划船">移除</button></div></li><li class="list-row wd-row"><div class="list-row__main"><p class="list-row__title">槓鈴划船</p><p class="list-row__sub">建議 30 公斤・3 組 × 12 下</p><p class="list-row__sub">上次 11/17：30 公斤・3 組 × 12 下</p></div><div class="row list-row__act"><button type="button" class="btn btn--secondary btn--sm" data-swap="3" aria-label="替換 槓鈴划船">替換</button><button type="button" class="btn btn--danger btn--sm" data-remove="3" aria-label="移除 槓鈴划船">移除</button></div></li><li class="list-row wd-row"><div class="list-row__main"><p class="list-row__title">啞鈴二頭彎舉</p><p class="list-row__sub">建議 10 公斤・3 組 × 12 下</p><p class="list-row__sub">上次 11/17：10 公斤・3 組 × 12 下</p></div><div class="row list-row__act"><button type="button" class="btn btn--secondary btn--sm" data-swap="4" aria-label="替換 啞鈴二頭彎舉">替換</button><button type="button" class="btn btn--danger btn--sm" data-remove="4" aria-label="移除 啞鈴二頭彎舉">移除</button></div></li></ul>
+          <div class="empty" id="wd-rest" hidden="">
+            <p class="empty__title">這天休息</p>
+            <p class="empty__desc">想動的話，可以自己加一個有氧或伸展</p>
+          </div>
+          <button type="button" class="btn btn--secondary btn--block" id="wd-add">加入動作</button>
+        </section>
+      </main>
+
+      <footer class="scr__foot" id="wd-foot">
+        <button type="button" class="btn btn--primary btn--block" id="wd-start">今天就照這份開始練</button>
+      </footer>
+
+      <!-- 替換或加入動作面板 -->
+      <div class="sheet-layer" id="sheet-swap" hidden="">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-swap-title">
+          <div class="sheet__grab" aria-hidden="true"></div>
+          <div class="sheet__head">
+            <p class="sheet__title" id="sheet-swap-title">換成哪個動作？</p>
+            <button type="button" class="icon-btn sheet__close" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+          </div>
+          <div class="sheet__body">
+            <div class="stack">
+              <div class="search">
+                <span class="search__icon" aria-hidden="true"></span>
+                <input class="search__input" id="swap-search" type="search" placeholder="例：划船" aria-label="搜尋動作">
+                <button type="button" class="search__clear" aria-label="清除" hidden=""></button>
+              </div>
+              <div class="wd-pick-groups" id="swap-groups"></div>
+              <p class="notice" id="swap-none" hidden="">找不到這個動作，可以先到動作清單新增。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="app.js?v=202611301720"></script>
+    <script src="week-day.js?v=202611301720"></script>
+  </body>
+</html>
