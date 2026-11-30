@@ -44,12 +44,13 @@ a { color: inherit; }
 :where(a, button, summary, [tabindex], select):focus-visible { outline: 2px solid var(--g-800); outline-offset: 2px; }
 
 /* ---- 畫面骨架：可捲動內容／置底操作區／底部分頁 ---- */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .scr {
-  position: relative;
+  /* 直接貼齊畫面四邊：Android 安裝成 App 後，100vh／100dvh 可能把系統導覽列也算進去，整頁多出一截要下滑才看得到底部分頁 */
+  position: fixed;
+  top: 0; bottom: 0; left: 0; right: 0;
   width: 100%;
   max-width: 480px;          /* 在電腦上開不會被拉得很寬 */
-  height: 100vh;
-  height: 100dvh;            /* 手機瀏覽器網址列收合時也剛好滿版 */
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -365,3 +366,6 @@ a { color: inherit; }
 
 /* 捲動區內的元件不被擠扁（內容一長，flex 會把搜尋框、按鈕壓矮） */
 .scr__body > *, .sheet__body > * { flex-shrink: 0; }
+
+/* 沒有底部分頁的頁面：置底按鈕避開手機的手勢列 */
+.scr:not(:has(> .tabbar)) > .scr__foot { padding-bottom: max(20px, var(--safe-bottom)); }
