@@ -10,7 +10,7 @@
     var s = WT.daySummary(d, list);
     var dt = WT.dateOf(day);
     $("day-title").textContent = WT.labelShort(day) + "（" + WT.DOW[dt.getDay()] + "）";
-    document.title = WT.labelShort(day) + " 訓練紀錄｜自主訓練紀錄";
+    document.title = WT.labelShort(day) + " 訓練紀錄｜運動紀錄";
     $("day-theme").textContent = s.theme;
     $("day-sum").textContent = s.text;
     $("coach-note").hidden = !WT.coachDays(d)[day];

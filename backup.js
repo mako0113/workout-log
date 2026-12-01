@@ -58,7 +58,7 @@
   $("export-btn").addEventListener("click", function () {
     var btn = this, d = WT.load();
     var count = allEntries(d).length;
-    var name = "訓練紀錄_" + WT.keyOf(new Date()) + ".csv";
+    var name = "運動紀錄_" + WT.keyOf(new Date()) + ".csv";
     btn.textContent = "匯出中"; btn.disabled = true;
     var done = function (ok) {
       btn.textContent = "匯出紀錄"; btn.disabled = false;
@@ -166,7 +166,8 @@
     function addExercise(d, x) {
       if (!WT.findExercise(d, x.entry.ex) && pending.parts[x.entry.ex]) {   // 檔案裡有、清單裡沒有的動作：一起加回動作清單
         var ex = { name: x.entry.ex, part: pending.parts[x.entry.ex] };
-        if (ex.part === "有氧") ex.fields = ["min"].concat(["inc", "spd", "res", "dist"].filter(function (c) { return x.entry[c]; }));
+        if (ex.part === "其他") ex.fields = ["min"];
+        else if (ex.part === "有氧") ex.fields = ["min"].concat(["inc", "spd", "res", "dist"].filter(function (c) { return x.entry[c]; }));
         d.exercises.push(ex);
       }
     }

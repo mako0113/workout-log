@@ -22,7 +22,7 @@
     $("save-record").textContent = editing ? "儲存" : "加入";
   } else if (editing) $("page-title").textContent = "修改紀錄";
   else if (day !== WT.trainingDay(d)) $("page-title").textContent = "補記 " + WT.labelShort(day);
-  document.title = $("page-title").textContent + "｜自主訓練紀錄";
+  document.title = $("page-title").textContent + "｜運動紀錄";
   $("delete-entry").hidden = !editing;
 
   // ---- 選擇動作面板 ----
@@ -31,7 +31,7 @@
     var q = $("pick-search").value.trim();
     var list = d.exercises.filter(function (e) { return !q || e.name.indexOf(q) !== -1; });
     $("pick-groups").innerHTML = WT.PARTS.map(function (p) {
-      var items = list.filter(function (e) { return e.part === p; });
+      var items = WT.byStroke(list.filter(function (e) { return e.part === p; }));
       if (!items.length) return "";
       return '<section class="ex-pick-group" aria-label="' + p + '"><p class="list-group-title">' + p + '</p><div class="chips">' +
         items.map(function (e) { return '<button type="button" class="chip" data-pick="' + WT.esc(e.name) + '" aria-pressed="' + (e.name === current) + '">' + WT.esc(e.name) + "</button>"; }).join("") +
@@ -48,7 +48,7 @@
     var b = e.target.closest("[data-pick]");
     if (b) { choose(b.getAttribute("data-pick")); WT.closeSheet(sheet); return; }
     if (e.target.closest('[data-action="close-pick"]') || e.target === sheet) WT.closeSheet(sheet);
-    if (e.target.closest('[data-action="manage-exercises"]')) WT.go("exercises.html", { from: "record" });
+    if (e.target.closest('[data-action="manage-exercises"]')) WT.go("exercises.html", { from: "record", add: "1", name: $("pick-search").value.trim() });   // 直接打開新增動作，帶上搜尋的字
   });
 
   // ---- 選了動作：換欄位、帶預設值、欄位下方提示 ----
@@ -73,7 +73,7 @@
     t.classList.toggle("is-empty", !name);
     if (name) WT.setFieldError(t, "");
     var ex = WT.findExercise(d, name);
-    var cardio = !!(ex && ex.part === "有氧");
+    var cardio = !!(ex && WT.isTimedPart(ex.part));
     $("weight-fields").hidden = cardio;
     $("cardio-fields").hidden = !cardio;
     var fields = (ex && ex.fields) || ["min", "inc", "spd"];

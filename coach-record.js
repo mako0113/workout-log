@@ -12,7 +12,7 @@
   if (orig && draft.id !== orig.id) draft = WT.coachDraft({ id: orig.id, date: orig.date, memo: orig.memo || "", entries: JSON.parse(JSON.stringify(orig.entries)) });
   if (!orig && draft.id) draft = WT.coachDraft({ date: "", memo: "", entries: [] });
   if (!draft.date) { draft.date = WT.keyOf(new Date()); WT.coachDraft(draft); }
-  if (orig) { $("page-title").textContent = "修改教練課"; document.title = "修改教練課｜自主訓練紀錄"; }
+  if (orig) { $("page-title").textContent = "修改教練課"; document.title = "修改教練課｜運動紀錄"; }
   var start = JSON.stringify(orig ? { date: orig.date, memo: orig.memo || "", entries: orig.entries } : { date: WT.keyOf(new Date()), memo: "", entries: [] });
 
   function render() {

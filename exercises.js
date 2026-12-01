@@ -8,6 +8,7 @@
   var part = "";
 
   function typeText(ex) {
+    if (ex.part === "其他") return "其他（分鐘）";
     if (ex.part !== "有氧") return "重量訓練";
     var f = (ex.fields || ["min", "inc", "spd"]).filter(function (k) { return k !== "min"; }).map(function (k) { return FIELD_NAMES[k]; });
     return "有氧（分鐘" + (f.length ? "、" + f.join("、") : "") + "）";
@@ -21,7 +22,7 @@
     $("ex-empty").hidden = !none;
     var list = d.exercises.filter(function (e) { return !q || e.name.indexOf(q) !== -1; });
     $("groups").innerHTML = WT.PARTS.map(function (p) {
-      var items = list.filter(function (e) { return e.part === p; });
+      var items = WT.byStroke(list.filter(function (e) { return e.part === p; }));
       if (!items.length) return "";
       return '<section class="block" aria-label="' + p + '"><div class="section-head"><h2 class="section-head__title">' + p + '</h2><span class="section-head__meta">' + items.length + " 個</span></div>" +
         '<ul class="list">' + items.map(function (e) {
@@ -42,7 +43,7 @@
     part = p;
     $("ex-part").innerHTML = WT.PARTS.map(function (x) { return '<button type="button" class="chip" role="radio" aria-checked="' + (x === p) + '" aria-pressed="' + (x === p) + '" data-part="' + x + '">' + x + "</button>"; }).join("");
     $("ex-part-val").value = p;
-    $("ex-type").textContent = p === "有氧" ? "類型：有氧（記分鐘，和下面勾選的數字）" : "類型：重量訓練（記公斤、組數、每組次數）";
+    $("ex-type").textContent = p === "有氧" ? "類型：有氧（記分鐘，和下面勾選的數字）" : p === "其他" ? "類型：其他，例如瑜珈、皮拉提斯（記分鐘）" : "類型：重量訓練（記公斤、組數、每組次數）";
     $("cardio-opts").hidden = p !== "有氧";
     if (p) setErr($("ex-part"), "");
   }
@@ -76,7 +77,8 @@
     formErr.hidden = true;
 
     var ex = { name: name, part: part };
-    if (part === "有氧") ex.fields = ["min"].concat([].map.call($("cardio-opts").querySelectorAll(".check__box[value]:checked"), function (c) { return c.value; }));
+    if (part === "其他") ex.fields = ["min"];
+    else if (part === "有氧") ex.fields = ["min"].concat([].map.call($("cardio-opts").querySelectorAll(".check__box[value]:checked"), function (c) { return c.value; }));
     if (editingName) {
       var i = d.exercises.findIndex(function (x) { return x.name === editingName; });
       d.exercises[i] = ex;
@@ -121,4 +123,5 @@
   $("ex-search").addEventListener("input", render);
 
   render();
+  if (fromRecord && WT.param("add")) openSheet(null, WT.param("name") || "");
 })();

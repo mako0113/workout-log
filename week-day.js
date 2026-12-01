@@ -25,7 +25,7 @@
     if (!c.plan) { WT.go("week.html"); return; }   // 這週還沒排（例：換週了）：回本週菜單
     var rest = !c.day.items.length;
     $("wd-title").textContent = "週" + W[i] + " " + WT.labelShort(c.key);
-    document.title = $("wd-title").textContent + " 建議菜單｜自主訓練紀錄";
+    document.title = $("wd-title").textContent + " 建議菜單｜運動紀錄";
     $("wd-theme").textContent = rest ? "休息" : c.day.title;
     $("wd-sub").textContent = rest ? "沒有安排動作" : c.day.items.length + " 個建議動作";
     $("wd-rest").hidden = !rest;
@@ -51,7 +51,7 @@
     var d = WT.load(), q = $("swap-search").value.trim();
     var list = d.exercises.filter(function (e) { return !q || e.name.indexOf(q) !== -1; });
     $("swap-groups").innerHTML = WT.PARTS.map(function (p) {
-      var items = list.filter(function (e) { return e.part === p; });
+      var items = WT.byStroke(list.filter(function (e) { return e.part === p; }));
       if (!items.length) return "";
       return '<section class="ex-pick-group" aria-label="' + p + '"><p class="list-group-title">' + p + '</p><div class="chips">' +
         items.map(function (e) { return '<button type="button" class="chip" data-pick="' + WT.esc(e.name) + '">' + WT.esc(e.name) + "</button>"; }).join("") + "</div></section>";

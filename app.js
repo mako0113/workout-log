@@ -4,7 +4,7 @@
   "use strict";
 
   var KEY = "wt-data-v1";
-  var PARTS = ["胸", "背", "腿", "肩", "手臂", "核心", "有氧"];
+  var PARTS = ["胸", "背", "腿", "肩", "手臂", "核心", "有氧", "其他"];   // 有氧、其他（瑜珈、皮拉提斯…）記分鐘
   var START_EXERCISES = [
     { name: "槓鈴臥推", part: "胸" }, { name: "啞鈴飛鳥", part: "胸" }, { name: "伏地挺身", part: "胸" }, { name: "雙槓撐體", part: "胸" },
     { name: "引體向上", part: "背" }, { name: "滑輪下拉", part: "背" }, { name: "坐姿划船", part: "背" }, { name: "槓鈴划船", part: "背" }, { name: "單手啞鈴划船", part: "背" },
@@ -33,7 +33,11 @@
     for (var i = 0; i < d.exercises.length; i += 1) if (d.exercises[i].name === name) return d.exercises[i];
     return null;
   }
-  function isCardio(d, name) { var e = findExercise(d, name); return !!(e && e.part === "有氧"); }
+  function isTimedPart(p) { return p === "有氧" || p === "其他"; }
+  function isCardio(d, name) { var e = findExercise(d, name); return !!(e && isTimedPart(e.part)); }
+  /** 動作依中文筆劃少到多排（繁中定序預設就是筆劃；不支援時退回一般排序） */
+  var strokeCmp = (function () { try { var c = new Intl.Collator("zh-Hant-TW"); return c.compare; } catch (err) { return function (a, b) { return a.localeCompare(b); }; } })();
+  function byStroke(list) { return list.slice().sort(function (a, b) { return strokeCmp(a.name, b.name); }); }
 
   // ---- 日期 ----
   var DOW = ["日", "一", "二", "三", "四", "五", "六"];
@@ -93,9 +97,10 @@
   /** 一天的摘要：動作數、有氧分鐘、練的部位（例：背＋手臂；只有有氧＝有氧；沒有＝自主訓練） */
   function daySummary(d, list) {
     var groups = groupDay(list);
-    var cardioMin = list.filter(function (e) { return e.cardio; }).reduce(function (n, e) { return n + Number(e.min || 0); }, 0);
+    // 有氧分鐘只算有氧；「其他」（瑜珈等）用動作名稱當部位顯示
+    var cardioMin = list.filter(function (e) { var ex = findExercise(d, e.ex); return e.cardio && !(ex && ex.part === "其他"); }).reduce(function (n, e) { return n + Number(e.min || 0); }, 0);
     var parts = [];
-    groups.forEach(function (g) { var ex = findExercise(d, g.ex); var p = ex ? ex.part : ""; if (p && p !== "有氧" && parts.indexOf(p) === -1) parts.push(p); });
+    groups.forEach(function (g) { var ex = findExercise(d, g.ex); var p = ex ? ex.part : ""; if (p === "其他") p = g.ex; if (p && p !== "有氧" && parts.indexOf(p) === -1) parts.push(p); });
     var theme = parts.length ? parts.join("＋") : cardioMin ? "有氧" : "自主訓練";
     return { groups: groups, count: groups.length, cardioMin: cardioMin, theme: theme,
       text: groups.length + " 個動作" + (cardioMin ? "・有氧 " + cardioMin + " 分鐘" : "") };
@@ -285,7 +290,7 @@
     layer.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-install-title"><div class="sheet__grab" aria-hidden="true"></div>' +
       '<div class="sheet__head"><p class="sheet__title" id="sheet-install-title">把 App 加到主畫面</p><button type="button" class="icon-btn sheet__close" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>' +
       '<div class="sheet__body"><div class="stack"><p>加到主畫面後，像一般 App 一樣一點就開，沒有網路也能記錄。</p><ol class="stack">' +
-      "<li>點瀏覽器下方的「分享」</li><li>選「加入主畫面」</li><li>按「加入」，主畫面就會出現「訓練紀錄」</li></ol></div></div>" +
+      "<li>點瀏覽器下方的「分享」</li><li>選「加入主畫面」</li><li>按「加入」，主畫面就會出現「運動紀錄」</li></ol></div></div>" +
       '<div class="sheet__foot"><button type="button" class="btn btn--primary btn--block">我知道了</button></div></div>';
     scr.appendChild(layer);
     function done() { try { localStorage.setItem("wt-install-seen", "1"); } catch (e) {} closeSheet(layer); }
@@ -299,7 +304,7 @@
   }
 
   window.WT = {
-    PARTS: PARTS, load: load, save: save, findExercise: findExercise, isCardio: isCardio,
+    PARTS: PARTS, load: load, save: save, findExercise: findExercise, isCardio: isCardio, isTimedPart: isTimedPart, byStroke: byStroke,
     keyOf: keyOf, dateOf: dateOf, trainingDay: trainingDay, labelLong: labelLong, labelShort: labelShort,
     esc: esc, entryText: entryText, groupDay: groupDay, totalText: totalText, groupsHTML: groupsHTML, daySummary: daySummary, coachDays: coachDays, coachSorted: coachSorted, coachDraft: coachDraft, todaySuggest: todaySuggest, mondayOf: mondayOf, addDays: addDays, weekPlan: weekPlan, DOW: DOW,
     go: go, back: back, param: param, toast: toast, flash: flash, takeFlash: takeFlash, showFlash: showFlash,
