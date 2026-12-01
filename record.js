@@ -115,14 +115,14 @@
   $("form-record").addEventListener("input", function (e) { if (e.target.classList.contains("input")) WT.setFieldError(e.target, ""); });
 
   // ---- 驗證（規則照 G1 欄位驗證規則） ----
-  var INT1 = /^[1-9]\d*$/, DEC1 = /^\d+(\.\d)?$/;
+  var INT1 = /^[1-9]\d*$/, DEC1 = /^\d+(\.\d)?$/, DEC2 = /^\d+(\.\d{1,2})?$/;   // 公斤可到小數點後 2 位（例：1.25 的槓片）
   function check(id, ok, msg) { var el = $(id); var v = WT.half(el.value); el.value = v; var bad = !ok(v); WT.setFieldError(el, bad ? msg : ""); return bad ? el : null; }
   function validate() {
     var errs = [];
     if (!current) { WT.setFieldError($("ex-trigger"), "請選擇動作"); errs.push($("ex-trigger")); }
     var cardio = WT.isCardio(d, current);
     if (current && !cardio) {
-      errs.push(check("weight", function (v) { return DEC1.test(v); }, "請輸入公斤數，可有一位小數，徒手動作填 0"));
+      errs.push(check("weight", function (v) { return DEC2.test(v); }, "請輸入公斤數，可到小數點後 2 位，徒手動作填 0"));
       errs.push(check("sets", function (v) { return INT1.test(v); }, "請輸入 1 以上的整數"));
       errs.push(check("reps", function (v) { return INT1.test(v); }, "請輸入 1 以上的整數"));
     }
