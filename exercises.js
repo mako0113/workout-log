@@ -118,7 +118,7 @@
     if (e.target.closest("#open-add")) openSheet(null);
     else if (e.target.closest("#add-from-search")) openSheet(null, $("ex-search").value.trim());
     else if (e.target.closest(".search__clear")) { $("ex-search").value = ""; render(); $("ex-search").focus(); }
-    else if (e.target.closest('.appbar [aria-label="返回"]')) WT.back(fromRecord ? "record.html" : "today.html");
+    else if (e.target.closest('.appbar [aria-label="返回"]')) WT.back(fromRecord ? "record.html" : "history.html");
   });
   $("ex-search").addEventListener("input", render);
 

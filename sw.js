@@ -1,6 +1,6 @@
 /* 離線用：第一次打開就把整個 App 存進手機，之後沒網路也能開。
    發新版時改 VERSION（跟頁面上的 ?v= 同一個戳記），手機下次打開會出現「有新版本了。更新」。 */
-var VERSION = "202612010917";
+var VERSION = "202612010920";
 var CACHE = "wt-" + VERSION;
 var PAGES = ["today", "record", "history", "day", "exercises", "backup", "coach", "coach-record", "coach-detail", "week", "week-day"];
 var FILES = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest",
