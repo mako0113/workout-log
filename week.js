@@ -21,7 +21,7 @@
 
   function render() {
     var c = ctx();
-    $("week-sub").textContent = WT.labelShort(c.monday) + "（一）～ " + WT.labelShort(WT.addDays(c.monday, 6)) + "（日）・參考最近 " + Math.min(4, c.coach.length) + " 堂教練課";
+    $("week-sub").textContent = WT.labelShort(c.monday) + "（一）～ " + WT.labelShort(WT.addDays(c.monday, 6)) + "（日）・參考教練課與全部紀錄";
     var few = c.coach.length < 3 && !c.plan;
     $("week-few").hidden = !few;
     if (few) {
@@ -80,18 +80,48 @@
       return g.ex + " " + g.entries.map(function (e) { return g.cardio ? e.min + " 分鐘" : e.kg + "kg×" + e.sets + "組×" + e.reps + "下"; }).join("、");
     }).join("；");
   }
+  /** 每個動作的全部紀錄（自主訓練＋教練課）：次數、最近一次、最重（或最長）、單次最多組數 */
+  function historyText(d) {
+    var st = {};
+    function add(day, list) {
+      WT.groupDay(list).forEach(function (g) {
+        var s = st[g.ex] = st[g.ex] || { ex: g.ex, n: 0, last: null, best: null, maxSets: 0, cardio: g.cardio };
+        s.n += 1;
+        if (!s.last || day >= s.last.day) s.last = { day: day, g: g };
+        var sets = 0;
+        g.entries.forEach(function (e) {
+          sets += Number(e.sets || 0);
+          var v = g.cardio ? Number(e.min || 0) : Number(e.kg || 0);
+          if (!s.best || v > s.best.v) s.best = { v: v, e: e, day: day };
+        });
+        if (sets > s.maxSets) s.maxSets = sets;
+      });
+    }
+    Object.keys(d.log).forEach(function (k) { add(k, d.log[k]); });
+    (d.coach || []).forEach(function (cl) { if (cl.date) add(cl.date, cl.entries); });
+    function one(e, cardio) { return cardio ? e.min + " 分鐘" : e.kg + "kg×" + e.sets + "組×" + e.reps + "下"; }
+    return Object.keys(st).map(function (k) { return st[k]; }).sort(function (a, b) { return b.n - a.n; }).map(function (s) {
+      var ex = WT.findExercise(d, s.ex);
+      return "- " + s.ex + (ex ? "（" + ex.part + "）" : "") + "：練過 " + s.n + " 次；最近 " + WT.labelShort(s.last.day) + " " +
+        s.last.g.entries.map(function (e) { return one(e, s.cardio); }).join("、") +
+        (s.cardio ? "；最長 " : "；最重 ") + one(s.best.e, s.cardio) + "（" + WT.labelShort(s.best.day) + "）" +
+        (s.cardio ? "" : "；單次最多 " + s.maxSets + " 組");
+    }).join("\n");
+  }
   function keepDays(c) { return replanning && c.plan ? c.plan.days.map(function (x, i) { return status(c, i) === "已練" ? i : -1; }).filter(function (i) { return i >= 0; }) : []; }
   function buildPrompt(days) {
     var c = ctx(), recent = c.coach.slice(0, 4), keep = keepDays(c);
     var names = c.d.exercises.map(function (e) { return e.name; }).join("、");
     return [
-      "請依我最近 " + recent.length + " 堂教練課，幫我排 " + WT.labelShort(c.monday) + "～" + WT.labelShort(WT.addDays(c.monday, 6)) + " 這週的重量訓練菜單。",
+      "請依我的教練課和全部訓練紀錄，幫我排 " + WT.labelShort(c.monday) + "～" + WT.labelShort(WT.addDays(c.monday, 6)) + " 這週的重量訓練菜單。",
       "練習日：週" + days.map(function (i) { return W[i]; }).join("、週") + "；其他天休息。",
       keep.length ? "已經練過、不要動的天：" + keep.map(function (i) { return "週" + W[i]; }).join("、") + "。" : "",
-      "最近 " + recent.length + " 堂教練課：",
+      "最近 " + recent.length + " 堂教練課（看動作怎麼搭配）：",
       recent.map(function (cl) { return "- " + coachText(cl); }).join("\n"),
+      "我全部紀錄裡每個動作的狀況（自主訓練＋教練課，依次數多到少）：",
+      historyText(c.d),
       "盡量只用我動作清單裡的動作：" + names + "。",
-      "每個練習日 4～6 個動作，建議數字參考最近一次。",
+      "每個練習日 4～6 個動作；建議數字參考最近一次和最重紀錄，組數不要超過單次最多組數太多。",
       "請只回一段 JSON，不要其他文字，格式：",
       '{"days":[{"dow":"一","title":"胸＋三頭","items":[{"ex":"槓鈴臥推","kg":50,"sets":4,"reps":8}]}]}',
       "一定要 7 天（週一到週日）；休息日寫 {\"dow\":\"四\",\"title\":\"休息\",\"items\":[]}；有氧和其他（瑜珈、皮拉提斯等）動作用 {\"ex\":\"跑步機\",\"min\":20}。",
@@ -101,7 +131,7 @@
     var c = ctx();
     planDays = days.slice();
     $("sheet-claude-title").textContent = replanning ? "交給 Claude 重排" : "交給 Claude 排菜單";
-    $("prompt-sum").textContent = "內容包含：練習日" + days.map(function (i) { return W[i]; }).join("、") + "；最近 " + Math.min(4, c.coach.length) + " 堂教練課（" + c.coach.slice(0, 4).map(function (x) { return WT.labelShort(x.date); }).join("、") + "）；回覆格式";
+    $("prompt-sum").textContent = "內容包含：練習日" + days.map(function (i) { return W[i]; }).join("、") + "；最近 " + Math.min(4, c.coach.length) + " 堂教練課（" + c.coach.slice(0, 4).map(function (x) { return WT.labelShort(x.date); }).join("、") + "）；全部紀錄裡每個動作的次數、最近一次、最重紀錄、最多組數；回覆格式";
     $("claude-reply").value = "";
     setReplyError("");
     $("copy-prompt").textContent = "複製給 Claude";

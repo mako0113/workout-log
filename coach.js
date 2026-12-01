@@ -6,7 +6,7 @@
   function render() {
     var d = WT.load();
     var list = WT.coachSorted(d);
-    $("coach-sum").textContent = list.length ? "已記 " + list.length + " 堂・菜單建議參考最近 " + Math.min(4, list.length) + " 堂" : "還沒有紀錄";
+    $("coach-sum").textContent = list.length ? "已記 " + list.length + " 堂" + (list.length < 3 ? "・滿 3 堂就能排菜單" : "") : "還沒有紀錄";
     $("class-list").hidden = !list.length;
     $("class-empty").hidden = !!list.length;
     $("class-list").innerHTML = list.map(function (c) {

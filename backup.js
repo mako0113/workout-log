@@ -15,7 +15,7 @@
     });
     return out;
   }
-  function ymd(k) { var p = k.split("-"); return +p[0] + "/" + +p[1] + "/" + +p[2]; }
+  function ymd(k) { return WT.labelYMD(k); }
 
   function render() {
     var d = WT.load();
@@ -135,7 +135,7 @@
       pending = { add: add, parts: parts, coach: coachNew, n: add.length + coachCount };
       var lis = $("sheet-import").querySelectorAll(".list-row");
       lis[0].querySelector(".list-row__value").textContent = f.name;
-      lis[1].querySelector(".list-row__sub").textContent = dk.length ? ymd(dk[0]) + " ～ " + WT.labelShort(dk[dk.length - 1]) + "，共 " + dk.length + " 天" : "";
+      lis[1].querySelector(".list-row__sub").textContent = dk.length ? ymd(dk[0]) + " ～ " + ymd(dk[dk.length - 1]) + "，共 " + dk.length + " 天" : "";
       lis[1].querySelector(".list-row__value").textContent = total + " 筆";
       var skip = total - pending.n;
       lis[2].querySelector(".list-row__sub").textContent = skip ? "跟手機裡重複的 " + skip + " 筆會略過" : "沒有重複的紀錄";

@@ -60,8 +60,10 @@
     }
     return keyOf(now);
   }
-  function labelLong(key) { var dt = dateOf(key); return (dt.getMonth() + 1) + " 月 " + dt.getDate() + " 日（" + DOW[dt.getDay()] + "）"; }
-  function labelShort(key) { var dt = dateOf(key); return (dt.getMonth() + 1) + "/" + dt.getDate(); }
+  // 日期一律 mm/dd；要帶年份時 yyyy/mm/dd
+  function labelLong(key) { var dt = dateOf(key); return labelShort(key) + "（" + DOW[dt.getDay()] + "）"; }
+  function labelShort(key) { var dt = dateOf(key); return pad(dt.getMonth() + 1) + "/" + pad(dt.getDate()); }
+  function labelYMD(key) { var dt = dateOf(key); return dt.getFullYear() + "/" + labelShort(key); }
 
   // ---- 文字 ----
   function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -310,7 +312,7 @@
 
   window.WT = {
     PARTS: PARTS, load: load, save: save, findExercise: findExercise, isCardio: isCardio, isTimedPart: isTimedPart, byStroke: byStroke,
-    keyOf: keyOf, dateOf: dateOf, trainingDay: trainingDay, labelLong: labelLong, labelShort: labelShort,
+    keyOf: keyOf, dateOf: dateOf, trainingDay: trainingDay, labelLong: labelLong, labelShort: labelShort, labelYMD: labelYMD,
     esc: esc, entryText: entryText, groupDay: groupDay, totalText: totalText, groupsHTML: groupsHTML, daySummary: daySummary, coachDays: coachDays, coachSorted: coachSorted, coachDraft: coachDraft, todaySuggest: todaySuggest, mondayOf: mondayOf, addDays: addDays, weekPlan: weekPlan, DOW: DOW,
     go: go, back: back, param: param, toast: toast, flash: flash, takeFlash: takeFlash, showFlash: showFlash,
     openSheet: openSheet, closeSheet: closeSheet, pickDate: pickDate, setFieldError: setFieldError, half: half,
