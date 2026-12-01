@@ -4,11 +4,12 @@
   "use strict";
 
   var KEY = "wt-data-v1";
-  var PARTS = ["胸", "背", "腿", "肩", "手臂", "核心", "有氧", "其他"];   // 有氧、其他（瑜珈、皮拉提斯…）記分鐘
+  var PARTS = ["胸", "背", "腿", "臀", "肩", "手臂", "核心", "有氧", "其他"];   // 有氧、其他（瑜珈、皮拉提斯…）記分鐘
   var START_EXERCISES = [
     { name: "槓鈴臥推", part: "胸" }, { name: "啞鈴飛鳥", part: "胸" }, { name: "伏地挺身", part: "胸" }, { name: "雙槓撐體", part: "胸" },
     { name: "引體向上", part: "背" }, { name: "滑輪下拉", part: "背" }, { name: "坐姿划船", part: "背" }, { name: "槓鈴划船", part: "背" }, { name: "單手啞鈴划船", part: "背" },
-    { name: "深蹲", part: "腿" }, { name: "腿推", part: "腿" }, { name: "腿伸屈", part: "腿" }, { name: "腿後勾", part: "腿" }, { name: "臀推", part: "腿" }, { name: "提踵", part: "腿" },
+    { name: "深蹲", part: "腿" }, { name: "腿推", part: "腿" }, { name: "腿伸屈", part: "腿" }, { name: "腿後勾", part: "腿" }, { name: "提踵", part: "腿" },
+    { name: "臀推", part: "臀" }, { name: "臀橋", part: "臀" },
     { name: "啞鈴肩推", part: "肩" }, { name: "側平舉", part: "肩" },
     { name: "啞鈴二頭彎舉", part: "手臂" }, { name: "繩索三頭下壓", part: "手臂" },
     { name: "棒式", part: "核心" }, { name: "捲腹", part: "核心" },
@@ -23,6 +24,10 @@
     if (!d) d = { exercises: JSON.parse(JSON.stringify(START_EXERCISES)), log: {} };
     if (!d.log) d.log = {};
     if (!d.exercises) d.exercises = JSON.parse(JSON.stringify(START_EXERCISES));
+    if (!d.glute) {   // 新增「臀」部位（2026-12）：原本放在腿的臀推搬過去，只做一次
+      d.exercises.forEach(function (e) { if (e.name === "臀推" && e.part === "腿") e.part = "臀"; });
+      d.glute = 1;
+    }
     return d;
   }
   /** 存檔；存不進去（空間不足等）回傳 false */
