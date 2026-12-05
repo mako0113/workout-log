@@ -70,8 +70,8 @@
     var t = e.target.closest("[data-day]");
     if (t) {
       var k = t.getAttribute("data-day"), d = WT.load(), cid = WT.coachDays(d)[k];
-      if (k === WT.trainingDay(d)) WT.go("today.html");
-      else if (cid && !(d.log[k] || []).length) WT.go("coach-detail.html", { id: cid });   // 只有教練課的那天：直接看那堂課
+      if (cid && !(d.log[k] || []).length) WT.go("coach-detail.html", { id: cid });   // 只有教練課的那天（今天也一樣）：直接看那堂課
+      else if (k === WT.trainingDay(d)) WT.go("today.html");
       else WT.go("day.html", { day: k });
       return;
     }

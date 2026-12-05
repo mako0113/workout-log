@@ -273,6 +273,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .month-cal__day.is-coach { background: var(--g-0); color: var(--g-900); box-shadow: inset 0 0 0 2px var(--g-900); }
 .month-cal__day.is-today { text-decoration: underline; text-underline-offset: 4px; color: var(--g-900); font-weight: 600; }
 .month-cal__day.is-done.is-today { color: var(--g-0); }
+.month-cal__day.is-coach.is-today { color: var(--g-900); }   /* 今天是教練課：白底圈，數字要用深色 */
 .month-cal__legend { display: flex; gap: var(--gap-group); font-size: var(--fs-sub); color: var(--g-500); }
 .month-cal__key { display: inline-flex; align-items: center; gap: var(--gap-tight); }
 .month-cal__swatch { width: 12px; height: 12px; border-radius: 50%; background: var(--g-800); }
